@@ -26,6 +26,14 @@ export class ShopService {
     return this.http.get<Prodotto>(`${this.base}/api/shop/${slug}/prodotti/${prodottoSlug}`);
   }
 
+  getOpzioniProdotto(slug: string, prodottoSlug: string): Observable<any> {
+    return this.http.get(`${this.base}/api/shop/${slug}/prodotti/${prodottoSlug}/opzioni`);
+  }
+
+  calcolaPrezzo(slug: string, prodottoSlug: string, quantita: number): Observable<any> {
+    return this.http.post(`${this.base}/api/shop/${slug}/prodotti/${prodottoSlug}/calcola-prezzo`, { quantita });
+  }
+
   inviaPreventivo(slug: string, data: any): Observable<any> {
     return this.http.post(`${this.base}/api/shop/${slug}/preventivo`, data);
   }

@@ -6,6 +6,14 @@ import { ShopService } from '../../services/shop.service';
 import { ShopStateService } from '../../services/shop-state.service';
 import { Prodotto } from '../../models/shop.models';
 
+type Step = 'configura' | 'contatto' | 'successo';
+
+interface CalcoloPrezzo {
+  quantita: number;
+  prezzo_unitario: number;
+  prezzo_totale: number;
+}
+
 @Component({
   selector: 'app-prodotto-detail',
   standalone: true,
@@ -23,13 +31,22 @@ export class ProdottoDetailComponent implements OnInit {
   prodottoSlug = '';
   shopInfo = this.shopState.shopInfo;
 
+  // Stato prodotto
   prodotto = signal<Prodotto | null>(null);
   loading = signal(true);
   errore = signal(false);
 
-  formAperto = signal(false);
+  // Configuratore
+  step = signal<Step>('configura');
+  haConfiguratoreAttivo = signal(false);
+  quantitaSuggerite = signal<number[]>([100, 250, 500, 1000, 2500, 5000]);
+  quantitaSelezionata = signal<number | null>(null);
+  calcoloInCorso = signal(false);
+  calcoloErrore = signal(false);
+  prezzoCalcolato = signal<CalcoloPrezzo | null>(null);
+
+  // Form contatto
   invioInCorso = signal(false);
-  invioSuccesso = signal(false);
   invioErrore = signal(false);
 
   form: FormGroup = this.fb.group({
@@ -54,6 +71,7 @@ export class ProdottoDetailComponent implements OnInit {
       next: (data) => {
         this.prodotto.set(data);
         this.loading.set(false);
+        this.caricaOpzioni();
       },
       error: () => {
         this.errore.set(true);
@@ -62,18 +80,49 @@ export class ProdottoDetailComponent implements OnInit {
     });
   }
 
-  prezzoFormattato(prezzo: number | null): string {
-    if (prezzo === null) return 'Su richiesta';
-    return new Intl.NumberFormat('it-IT', {
-      style: 'currency',
-      currency: 'EUR'
-    }).format(prezzo);
+  caricaOpzioni(): void {
+    this.shopService.getOpzioniProdotto(this.slug, this.prodottoSlug).subscribe({
+      next: (opzioni: any) => {
+        this.haConfiguratoreAttivo.set(opzioni.ha_configuratore === true);
+        if (opzioni.quantita_suggerite?.length) {
+          this.quantitaSuggerite.set(opzioni.quantita_suggerite);
+        }
+      },
+      error: () => {
+        // Fallback silenzioso: mostra form semplice senza configuratore
+        this.haConfiguratoreAttivo.set(false);
+      }
+    });
   }
 
-  apriForm(): void {
-    this.formAperto.set(true);
-    this.invioSuccesso.set(false);
-    this.invioErrore.set(false);
+  selezionaQuantita(q: number): void {
+    if (this.quantitaSelezionata() === q) return;
+    this.quantitaSelezionata.set(q);
+    this.prezzoCalcolato.set(null);
+    this.calcoloErrore.set(false);
+
+    if (!this.haConfiguratoreAttivo()) return;
+
+    this.calcoloInCorso.set(true);
+    this.shopService.calcolaPrezzo(this.slug, this.prodottoSlug, q).subscribe({
+      next: (ris: any) => {
+        this.prezzoCalcolato.set({
+          quantita: ris.quantita,
+          prezzo_unitario: ris.prezzo_unitario,
+          prezzo_totale: ris.prezzo_totale,
+        });
+        this.calcoloInCorso.set(false);
+      },
+      error: () => {
+        this.calcoloErrore.set(true);
+        this.calcoloInCorso.set(false);
+      }
+    });
+  }
+
+  proseguiAlContatto(): void {
+    if (!this.quantitaSelezionata()) return;
+    this.step.set('contatto');
   }
 
   inviaRichiesta(): void {
@@ -83,24 +132,38 @@ export class ProdottoDetailComponent implements OnInit {
     }
     this.invioInCorso.set(true);
     this.invioErrore.set(false);
+
     const p = this.prodotto();
+    const calcolo = this.prezzoCalcolato();
+
     const payload = {
       ...this.form.value,
       prodotto_id: p?.id,
-      prodotto_nome: p?.nome
+      prodotto_nome: p?.nome,
+      quantita: this.quantitaSelezionata(),
+      prezzo_totale: calcolo?.prezzo_totale ?? null,
     };
+
     this.shopService.inviaPreventivo(this.slug, payload).subscribe({
       next: () => {
-        this.invioSuccesso.set(true);
+        this.step.set('successo');
         this.invioInCorso.set(false);
-        this.formAperto.set(false);
-        this.form.reset();
       },
       error: () => {
         this.invioErrore.set(true);
         this.invioInCorso.set(false);
       }
     });
+  }
+
+  tornaAllaConfigurazione(): void {
+    this.step.set('configura');
+    this.invioErrore.set(false);
+  }
+
+  prezzoFormattato(prezzo: number | null): string {
+    if (prezzo === null || prezzo === undefined) return 'Su richiesta';
+    return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(prezzo);
   }
 
   immagineFallback(event: Event): void {
