@@ -166,6 +166,13 @@ export class ProdottoDetailComponent implements OnInit {
     return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(prezzo);
   }
 
+  // Sotto l'euro il prezzo a pezzo serve con 4 decimali, altrimenti diventa 0,01 €
+  prezzoUnitarioFormattato(prezzo: number | null): string {
+    if (prezzo === null || prezzo === undefined) return 'Su richiesta';
+    const d = Math.abs(Number(prezzo)) < 1 ? 4 : 2;
+    return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d }).format(prezzo);
+  }
+
   immagineFallback(event: Event): void {
     const img = event.target as HTMLImageElement;
     img.src = 'assets/placeholder-prodotto.svg';

@@ -114,7 +114,7 @@
                 }
                 <div class="d-flex align-items-center justify-content-between mt-auto">
                   <span class="fw-bold fs-5" style="color: var(--shop-primary, #0066cc);">
-                    {{ prezzoFormattato(prodotto.prezzo_da) }}
+                    <span class="small fw-normal text-muted">da</span> {{ prezzoFormattato(prodotto.prezzo_da) }}
                   </span>
                   <a
                     [routerLink]="['/', slug, 'prodotti', prodotto.slug]"

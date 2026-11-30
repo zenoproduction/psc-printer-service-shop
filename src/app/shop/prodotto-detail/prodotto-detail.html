@@ -146,7 +146,7 @@
                     </div>
                     <div class="text-muted">
                       <div class="small">Prezzo unitario</div>
-                      <div>{{ prezzoFormattato(prezzoCalcolato()!.prezzo_unitario) }} / pz</div>
+                      <div>{{ prezzoUnitarioFormattato(prezzoCalcolato()!.prezzo_unitario) }} / pz</div>
                     </div>
                   </div>
                 } @else if (!haConfiguratoreAttivo() && prodotto()!.prezzo_da) {
@@ -171,7 +171,7 @@
               @if (prodotto()!.prezzo_da) {
                 <p class="text-muted mb-3">
                   <i class="bi bi-tag me-1"></i>
-                  A partire da <strong>{{ prezzoFormattato(prodotto()!.prezzo_da) }}</strong> al pezzo
+                  Prezzi a partire da <strong>{{ prezzoFormattato(prodotto()!.prezzo_da) }}</strong>
                 </p>
               }
               <p class="text-muted small">← Seleziona una quantità per vedere il prezzo e procedere</p>
@@ -194,7 +194,7 @@
                       <div class="fw-bold" style="color: var(--shop-primary); font-size: 1.2rem;">
                         {{ prezzoFormattato(prezzoCalcolato()!.prezzo_totale) }}
                       </div>
-                      <div class="text-muted small">{{ prezzoFormattato(prezzoCalcolato()!.prezzo_unitario) }} / pz</div>
+                      <div class="text-muted small">{{ prezzoUnitarioFormattato(prezzoCalcolato()!.prezzo_unitario) }} / pz</div>
                     </div>
                   }
                 </div>
