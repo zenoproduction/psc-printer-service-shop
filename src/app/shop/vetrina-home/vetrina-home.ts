@@ -5,11 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { ShopService } from '../../services/shop.service';
 import { ShopStateService } from '../../services/shop-state.service';
 import { Prodotto } from '../../models/shop.models';
+import { CampioneComponent } from '../campione/campione';
 
 @Component({
   selector: 'app-vetrina-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, CampioneComponent],
   templateUrl: './vetrina-home.html',
   styleUrl: './vetrina-home.scss'
 })
@@ -35,7 +36,7 @@ export class VetrinaHomeComponent implements OnInit {
       if (seen.has(c.slug)) return false;
       seen.add(c.slug);
       return true;
-    }).sort((a, b) => a.nome.localeCompare(b.nome));
+    });
   });
 
   prodottiFiltrati = computed(() => {

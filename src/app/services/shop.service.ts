@@ -30,8 +30,8 @@ export class ShopService {
     return this.http.get(`${this.base}/api/shop/${slug}/prodotti/${prodottoSlug}/opzioni`);
   }
 
-  calcolaPrezzo(slug: string, prodottoSlug: string, quantita: number): Observable<any> {
-    return this.http.post(`${this.base}/api/shop/${slug}/prodotti/${prodottoSlug}/calcola-prezzo`, { quantita });
+  calcolaPrezzo(slug: string, prodottoSlug: string, quantita: number, fronteRetro = false): Observable<any> {
+    return this.http.post(`${this.base}/api/shop/${slug}/prodotti/${prodottoSlug}/calcola-prezzo`, { quantita, fronte_retro: fronteRetro });
   }
 
   inviaPreventivo(slug: string, data: any): Observable<any> {
