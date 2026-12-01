@@ -18,6 +18,7 @@ export interface Prodotto {
   ordine: number;
   categoria_nome: string | null;
   categoria_slug: string | null;
+  misure?: { base: number; altezza: number } | null;  // cm, dal template collegato
 }
 
 export interface Categoria {

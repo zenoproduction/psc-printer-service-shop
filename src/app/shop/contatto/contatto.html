@@ -1,86 +1,41 @@
-<div class="container py-5" style="max-width: 640px;">
-
-  <!-- Header -->
-  <div class="mb-4">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item">
-          <a [routerLink]="['/', slug]" style="color: var(--shop-primary)">
-            {{ shopInfo()?.shop_nome }}
-          </a>
-        </li>
-        <li class="breadcrumb-item active">Contatto</li>
-      </ol>
-    </nav>
-    <h1 class="h3 fw-bold mb-1">Contattaci</h1>
-    <p class="text-muted">Scrivici per qualsiasi informazione sui nostri servizi di stampa.</p>
-  </div>
-
-  <!-- Successo -->
-  @if (invioSuccesso()) {
-    <div class="alert alert-success d-flex align-items-center gap-3 p-4" role="alert">
-      <i class="bi bi-check-circle-fill fs-3"></i>
-      <div>
-        <strong class="d-block mb-1">Messaggio inviato!</strong>
-        Ti risponderemo il prima possibile.
-      </div>
+<div class="v-contenitore ct">
+  <div class="ct-griglia">
+    <div>
+      <h1 class="v-h1 ct-titolo">Scrivici</h1>
+      <p class="v-sotto">Un lavoro che non trovi tra i prodotti, una domanda su carta, formati o tempi di consegna: rispondiamo per email.</p>
     </div>
-    <a [routerLink]="['/', slug]" class="btn btn-outline-secondary btn-sm mt-2">
-      <i class="bi bi-arrow-left me-1"></i>Torna ai prodotti
-    </a>
-  }
 
-  <!-- Form -->
-  @if (!invioSuccesso()) {
-    <div class="card border-0 shadow-sm">
-      <div class="card-body p-4">
-
-        @if (invioErrore()) {
-          <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert">
-            <i class="bi bi-x-circle-fill"></i>
-            <span>Errore nell'invio. Riprova più tardi.</span>
+    <div class="ct-pannello">
+      @if (invioSuccesso()) {
+        <div class="ct-fatto" role="status">
+          <i class="bi bi-check2-circle" aria-hidden="true"></i>
+          <h2 class="v-h3">Messaggio inviato</h2>
+          <p class="v-muto">Ti rispondiamo il prima possibile.</p>
+          <a class="v-btn v-btn--secondario" [routerLink]="['/', slug]">Vedi i prodotti</a>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="invia()" class="ct-modulo" novalidate>
+          <div class="v-campo">
+            <label for="c-nome">Nome</label>
+            <input id="c-nome" class="v-input" formControlName="nome" autocomplete="name" [class.invalido]="form.get('nome')?.touched && form.get('nome')?.invalid">
+            @if (form.get('nome')?.touched && form.get('nome')?.invalid) { <span class="v-errore-campo">Scrivi il tuo nome.</span> }
           </div>
-        }
-
-        <form [formGroup]="form" (ngSubmit)="invia()">
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Nome *</label>
-            <input type="text" class="form-control"
-                   formControlName="nome"
-                   [class.is-invalid]="form.get('nome')!.invalid && form.get('nome')!.touched"
-                   placeholder="Il tuo nome">
-            <div class="invalid-feedback">Nome obbligatorio (min. 2 caratteri)</div>
+          <div class="v-campo">
+            <label for="c-email">Email</label>
+            <input id="c-email" type="email" class="v-input" formControlName="email" autocomplete="email" [class.invalido]="form.get('email')?.touched && form.get('email')?.invalid">
+            @if (form.get('email')?.touched && form.get('email')?.invalid) { <span class="v-errore-campo">Serve un'email valida: ti rispondiamo lì.</span> }
           </div>
-
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Email *</label>
-            <input type="email" class="form-control"
-                   formControlName="email"
-                   [class.is-invalid]="form.get('email')!.invalid && form.get('email')!.touched"
-                   placeholder="la-tua@email.it">
-            <div class="invalid-feedback">Inserisci un'email valida</div>
+          <div class="v-campo">
+            <label for="c-msg">Messaggio</label>
+            <textarea id="c-msg" class="v-input" formControlName="messaggio" rows="6" [class.invalido]="form.get('messaggio')?.touched && form.get('messaggio')?.invalid"></textarea>
+            @if (form.get('messaggio')?.touched && form.get('messaggio')?.invalid) { <span class="v-errore-campo">Scrivi almeno una frase (10 caratteri).</span> }
           </div>
-
-          <div class="mb-4">
-            <label class="form-label fw-semibold">Messaggio *</label>
-            <textarea class="form-control" rows="5"
-                      formControlName="messaggio"
-                      [class.is-invalid]="form.get('messaggio')!.invalid && form.get('messaggio')!.touched"
-                      placeholder="Scrivi qui la tua richiesta..."></textarea>
-            <div class="invalid-feedback">Messaggio obbligatorio (min. 10 caratteri)</div>
-          </div>
-
-          <button type="submit"
-                  class="btn w-100 py-2"
-                  style="background-color: var(--shop-primary, #0066cc); color: white;"
-                  [disabled]="invioInCorso()">
-            @if (invioInCorso()) {
-              <span class="spinner-border spinner-border-sm me-2"></span>
-            }
-            <i class="bi bi-send me-2"></i>Invia messaggio
-          </button>
+          @if (invioErrore()) {
+            <div class="v-avviso v-avviso--errore" role="alert">Il messaggio non è partito. Controlla la connessione e premi di nuovo Invia.</div>
+          }
+          <button type="submit" class="v-btn v-btn--primario" [disabled]="invioInCorso()">{{ invioInCorso() ? 'Invio in corso…' : 'Invia il messaggio' }}</button>
         </form>
-      </div>
+      }
     </div>
-  }
+  </div>
 </div>

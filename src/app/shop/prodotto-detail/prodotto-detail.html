@@ -1,271 +1,131 @@
-<div class="container py-4">
+<div class="v-contenitore pd">
+  <a class="pd-indietro v-muto" [routerLink]="['/', slug]"><i class="bi bi-arrow-left" aria-hidden="true"></i> Tutti i prodotti</a>
 
-  <!-- Breadcrumb -->
-  <nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item">
-        <a [routerLink]="['/', slug]" style="color: var(--shop-primary)">
-          {{ shopInfo()?.shop_nome }}
-        </a>
-      </li>
-      <li class="breadcrumb-item active">{{ prodotto()?.nome || 'Prodotto' }}</li>
-    </ol>
-  </nav>
-
-  <!-- Loading skeleton -->
   @if (loading()) {
-    <div class="row g-4">
-      <div class="col-12 col-md-5">
-        <div class="placeholder-glow">
-          <div class="placeholder w-100 rounded-3" style="height: 360px;"></div>
-        </div>
-      </div>
-      <div class="col-12 col-md-7 placeholder-glow">
-        <h1 class="placeholder col-8 mb-3"></h1>
-        <p class="placeholder col-4 mb-4"></p>
-        <p class="placeholder col-12 mb-1"></p>
-        <p class="placeholder col-10 mb-4"></p>
-      </div>
+    <div class="pd-griglia">
+      <div class="v-scheletro" style="height: 380px"></div>
+      <div class="v-scheletro" style="height: 380px"></div>
     </div>
-  }
-
-  <!-- Errore -->
-  @if (errore() && !loading()) {
-    <div class="text-center py-5">
-      <i class="bi bi-exclamation-triangle display-4 text-muted"></i>
-      <h4 class="mt-3">Prodotto non trovato</h4>
-      <a [routerLink]="['/', slug]" class="btn btn-outline-secondary btn-sm mt-2">
-        <i class="bi bi-arrow-left me-1"></i>Torna ai prodotti
-      </a>
+  } @else if (errore()) {
+    <div class="pd-vuoto">
+      <h1 class="v-h2">Questo prodotto non è più in vetrina</h1>
+      <p class="v-muto">Guarda gli altri prodotti o scrivici cosa ti serve.</p>
+      <a class="v-btn v-btn--secondario" [routerLink]="['/', slug]">Vedi i prodotti</a>
     </div>
-  }
-
-  <!-- Contenuto prodotto -->
-  @if (prodotto() && !loading()) {
-
-    <!-- STEP: SUCCESSO -->
+  } @else if (prodotto(); as p) {
     @if (step() === 'successo') {
-      <div class="text-center py-5" style="max-width: 500px; margin: 0 auto;">
-        <div class="mb-4" style="font-size: 4rem;">✅</div>
-        <h2 class="fw-bold mb-2">Richiesta inviata!</h2>
-        <p class="text-muted mb-4">
-          Abbiamo ricevuto la tua richiesta per <strong>{{ prodotto()!.nome }}</strong>.
-          Ti contatteremo al più presto.
+      <div class="pd-fatto">
+        <i class="bi bi-check2-circle pd-fatto__icona" aria-hidden="true"></i>
+        <h1 class="v-h2">Richiesta inviata</h1>
+        <p class="v-muto">
+          Abbiamo ricevuto la richiesta per {{ quantitaSelezionata() | number:'1.0-0' }} {{ p.nome | lowercase }}.
+          Ti scriviamo a <strong>{{ form.value.email }}</strong> per confermare tempi e file.
         </p>
-        <a [routerLink]="['/', slug]"
-           class="btn btn-outline-secondary">
-          <i class="bi bi-arrow-left me-1"></i>Torna ai prodotti
-        </a>
+        <a class="v-btn v-btn--secondario" [routerLink]="['/', slug]">Torna ai prodotti</a>
       </div>
-    }
-
-    <!-- STEP: CONFIGURA + CONTATTO -->
-    @if (step() !== 'successo') {
-      <div class="row g-4 g-md-5">
-
-        <!-- Colonna immagine -->
-        <div class="col-12 col-md-5">
-          <div class="rounded-3 overflow-hidden bg-light" style="height: 360px;">
-            @if (prodotto()!.immagine_url) {
-              <img [src]="prodotto()!.immagine_url" [alt]="prodotto()!.nome"
-                   class="w-100 h-100" style="object-fit: cover;"
-                   (error)="immagineFallback($event)">
-            } @else {
-              <div class="w-100 h-100 d-flex align-items-center justify-content-center">
-                <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
-              </div>
-            }
-          </div>
+    } @else {
+      <div class="pd-griglia">
+        <div class="pd-sinistra">
+          <app-campione [nome]="p.nome" [immagine]="p.immagine_url" [base]="p.misure?.base ?? null" [altezza]="p.misure?.altezza ?? null"
+                        [lato]="260" [altezzaRiquadro]="360" [mostraMisura]="true" />
+          @if (p.descrizione) { <p class="pd-descrizione">{{ p.descrizione }}</p> }
         </div>
 
-        <!-- Colonna destra -->
-        <div class="col-12 col-md-7">
+        <div class="pd-pannello">
+          @if (p.categoria_nome) { <span class="v-muto v-piccolo">{{ p.categoria_nome }}</span> }
+          <h1 class="v-h2">{{ p.nome }}</h1>
+          @if (p.descrizione_breve) { <p class="v-muto pd-breve">{{ p.descrizione_breve }}</p> }
 
-          @if (prodotto()!.categoria_nome) {
-            <span class="badge mb-2" style="background-color: var(--shop-primary);">
-              {{ prodotto()!.categoria_nome }}
-            </span>
-          }
-          <h1 class="h2 fw-bold mb-2">{{ prodotto()!.nome }}</h1>
-
-          @if (prodotto()!.descrizione_breve) {
-            <p class="lead text-muted mb-2" style="font-size: 1rem;">
-              {{ prodotto()!.descrizione_breve }}
-            </p>
-          }
-          @if (prodotto()!.descrizione) {
-            <p class="text-muted mb-4" style="line-height: 1.7; font-size: 0.95rem;">
-              {{ prodotto()!.descrizione }}
-            </p>
-          }
-
-          <!-- ══ STEP CONFIGURA ══ -->
           @if (step() === 'configura') {
-
-            <div class="mb-3">
-              <p class="fw-semibold mb-2">
-                <i class="bi bi-stack me-2" style="color: var(--shop-primary);"></i>
-                Seleziona la quantità
-              </p>
-              <div class="d-flex flex-wrap gap-2">
+            <div class="pd-blocco">
+              <h2 class="pd-etichetta" id="et-quantita">Quantità</h2>
+              <div class="v-scelte" role="group" aria-labelledby="et-quantita">
                 @for (q of quantitaSuggerite(); track q) {
-                  <button
-                    class="btn"
-                    [class.btn-outline-secondary]="quantitaSelezionata() !== q"
-                    [style.background-color]="quantitaSelezionata() === q ? 'var(--shop-primary)' : ''"
-                    [style.color]="quantitaSelezionata() === q ? 'white' : ''"
-                    [style.border-color]="quantitaSelezionata() === q ? 'var(--shop-primary)' : ''"
-                    (click)="selezionaQuantita(q)">
-                    {{ q | number:'1.0-0' }} pz
-                  </button>
+                  <button type="button" class="v-scelta" [attr.aria-pressed]="quantitaSelezionata() === q" (click)="selezionaQuantita(q)">{{ q | number:'1.0-0' }}</button>
                 }
               </div>
             </div>
 
-            <!-- Riquadro prezzo -->
-            @if (quantitaSelezionata()) {
-              <div class="rounded-3 p-3 mb-4"
-                   style="background: color-mix(in srgb, var(--shop-primary) 8%, white); border: 1px solid color-mix(in srgb, var(--shop-primary) 20%, white);">
-
-                @if (calcoloInCorso()) {
-                  <div class="d-flex align-items-center gap-2 text-muted">
-                    <span class="spinner-border spinner-border-sm"></span>
-                    Calcolo prezzo in corso...
-                  </div>
-                } @else if (calcoloErrore()) {
-                  <p class="text-muted mb-0">
-                    Prezzo su richiesta — ti contatteremo con un preventivo personalizzato.
-                  </p>
-                } @else if (prezzoCalcolato()) {
-                  <div class="d-flex align-items-baseline gap-3 flex-wrap">
-                    <div>
-                      <div class="text-muted small">Prezzo totale</div>
-                      <div class="fw-bold" style="font-size: 1.8rem; color: var(--shop-primary);">
-                        {{ prezzoFormattato(prezzoCalcolato()!.prezzo_totale) }}
-                      </div>
-                    </div>
-                    <div class="text-muted">
-                      <div class="small">Prezzo unitario</div>
-                      <div>{{ prezzoUnitarioFormattato(prezzoCalcolato()!.prezzo_unitario) }} / pz</div>
-                    </div>
-                  </div>
-                } @else if (!haConfiguratoreAttivo() && prodotto()!.prezzo_da) {
-                  <div>
-                    <div class="text-muted small">A partire da</div>
-                    <div class="fw-bold" style="font-size: 1.8rem; color: var(--shop-primary);">
-                      {{ prezzoFormattato(prodotto()!.prezzo_da) }}
-                    </div>
-                  </div>
-                }
-              </div>
-
-              <button
-                class="btn btn-lg px-5 w-100"
-                style="background-color: var(--shop-primary); color: white;"
-                [disabled]="calcoloInCorso()"
-                (click)="proseguiAlContatto()">
-                <i class="bi bi-envelope me-2"></i>Richiedi preventivo
-              </button>
-            } @else {
-              <!-- Nessuna quantità selezionata ancora -->
-              @if (prodotto()!.prezzo_da) {
-                <p class="text-muted mb-3">
-                  <i class="bi bi-tag me-1"></i>
-                  Prezzi a partire da <strong>{{ prezzoFormattato(prodotto()!.prezzo_da) }}</strong>
-                </p>
-              }
-              <p class="text-muted small">← Seleziona una quantità per vedere il prezzo e procedere</p>
-            }
-          }
-
-          <!-- ══ STEP CONTATTO ══ -->
-          @if (step() === 'contatto') {
-            <div class="card border-0 shadow-sm">
-              <div class="card-body p-4">
-
-                <!-- Riepilogo ordine -->
-                <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
-                  <div>
-                    <div class="fw-semibold">{{ prodotto()!.nome }}</div>
-                    <div class="text-muted small">{{ quantitaSelezionata() | number:'1.0-0' }} pezzi</div>
-                  </div>
-                  @if (prezzoCalcolato()) {
-                    <div class="text-end">
-                      <div class="fw-bold" style="color: var(--shop-primary); font-size: 1.2rem;">
-                        {{ prezzoFormattato(prezzoCalcolato()!.prezzo_totale) }}
-                      </div>
-                      <div class="text-muted small">{{ prezzoUnitarioFormattato(prezzoCalcolato()!.prezzo_unitario) }} / pz</div>
-                    </div>
-                  }
+            @if (fronteRetroDisponibile()) {
+              <div class="pd-blocco">
+                <h2 class="pd-etichetta" id="et-lati">Stampa</h2>
+                <div class="v-scelte" role="group" aria-labelledby="et-lati">
+                  <button type="button" class="v-scelta" [attr.aria-pressed]="!fronteRetro()" (click)="impostaFronteRetro(false)">Solo fronte</button>
+                  <button type="button" class="v-scelta" [attr.aria-pressed]="fronteRetro()" (click)="impostaFronteRetro(true)">Fronte e retro</button>
                 </div>
-
-                <h6 class="fw-semibold mb-3">
-                  <i class="bi bi-person me-2" style="color: var(--shop-primary);"></i>
-                  I tuoi dati di contatto
-                </h6>
-
-                @if (invioErrore()) {
-                  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3">
-                    <i class="bi bi-x-circle-fill"></i>
-                    Errore nell'invio. Riprova o contattaci direttamente.
-                  </div>
-                }
-
-                <form [formGroup]="form" (ngSubmit)="inviaRichiesta()">
-                  <div class="row g-3">
-                    <div class="col-6">
-                      <label class="form-label small fw-semibold">Nome *</label>
-                      <input type="text" class="form-control" formControlName="nome"
-                             [class.is-invalid]="form.get('nome')!.invalid && form.get('nome')!.touched"
-                             placeholder="Mario">
-                      <div class="invalid-feedback">Nome obbligatorio</div>
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label small fw-semibold">Cognome</label>
-                      <input type="text" class="form-control" formControlName="cognome" placeholder="Rossi">
-                    </div>
-                    <div class="col-12">
-                      <label class="form-label small fw-semibold">Email *</label>
-                      <input type="email" class="form-control" formControlName="email"
-                             [class.is-invalid]="form.get('email')!.invalid && form.get('email')!.touched"
-                             placeholder="mario@esempio.it">
-                      <div class="invalid-feedback">Email non valida</div>
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label small fw-semibold">Telefono</label>
-                      <input type="tel" class="form-control" formControlName="telefono" placeholder="333 000 0000">
-                    </div>
-                    <div class="col-6">
-                      <label class="form-label small fw-semibold">Azienda</label>
-                      <input type="text" class="form-control" formControlName="azienda" placeholder="Nome azienda">
-                    </div>
-                    <div class="col-12">
-                      <label class="form-label small fw-semibold">Note aggiuntive</label>
-                      <textarea class="form-control" rows="2" formControlName="note"
-                                placeholder="Specifiche particolari, tempi di consegna..."></textarea>
-                    </div>
-                  </div>
-
-                  <div class="d-flex gap-2 mt-4">
-                    <button type="button" class="btn btn-outline-secondary"
-                            (click)="tornaAllaConfigurazione()">
-                      <i class="bi bi-arrow-left me-1"></i>Indietro
-                    </button>
-                    <button type="submit"
-                            class="btn flex-grow-1"
-                            style="background-color: var(--shop-primary); color: white;"
-                            [disabled]="invioInCorso()">
-                      @if (invioInCorso()) {
-                        <span class="spinner-border spinner-border-sm me-2"></span>
-                      }
-                      <i class="bi bi-send me-1"></i>Invia richiesta
-                    </button>
-                  </div>
-                </form>
               </div>
+            }
+
+            <div class="pd-prezzo" aria-live="polite">
+              @if (!quantitaSelezionata()) {
+                @if (p.prezzo_da !== null) {
+                  <span class="v-muto">Prezzi a partire da</span>
+                  <strong class="pd-prezzo__totale">{{ prezzoFormattato(p.prezzo_da) }}</strong>
+                  <span class="v-muto v-piccolo">Scegli la quantità per il prezzo esatto.</span>
+                } @else {
+                  <span class="v-muto">Scegli la quantità: ti mandiamo il prezzo con il preventivo.</span>
+                }
+              } @else if (calcoloInCorso() && !prezzoCalcolato()) {
+                <div class="v-scheletro" style="height: 64px"></div>
+              } @else if (prezzoCalcolato(); as c) {
+                <span class="v-muto">{{ c.quantita | number:'1.0-0' }} pezzi{{ fronteRetro() ? ', fronte e retro' : '' }}</span>
+                <strong class="pd-prezzo__totale" [class.pd-prezzo__totale--attesa]="calcoloInCorso()">{{ prezzoFormattato(c.prezzo_totale) }}</strong>
+                <span class="v-muto v-piccolo">{{ prezzoUnitarioFormattato(c.prezzo_unitario) }} a pezzo, IVA esclusa</span>
+              } @else if (calcoloErrore()) {
+                <span>Per questa quantità il prezzo lo calcoliamo noi: invia la richiesta e ti rispondiamo.</span>
+              } @else {
+                <span class="v-muto">Il prezzo arriva con il preventivo.</span>
+              }
             </div>
+
+            <button type="button" class="v-btn v-btn--primario v-btn--pieno" [disabled]="!quantitaSelezionata()" (click)="proseguiAlContatto()">Richiedi il preventivo</button>
+            <p class="v-muto v-piccolo pd-nota">Nessun pagamento adesso: ti confermiamo prezzo e tempi prima di stampare.</p>
           }
 
+          @if (step() === 'contatto') {
+            <div class="pd-riassunto">
+              <span>{{ quantitaSelezionata() | number:'1.0-0' }} pezzi{{ fronteRetro() ? ', fronte e retro' : '' }}</span>
+              @if (prezzoCalcolato(); as c) { <strong>{{ prezzoFormattato(c.prezzo_totale) }}</strong> }
+              <button type="button" class="v-link pd-modifica" (click)="tornaAllaConfigurazione()">Modifica</button>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="inviaRichiesta()" class="pd-modulo" novalidate>
+              <div class="v-griglia-campi">
+                <div class="v-campo">
+                  <label for="f-nome">Nome</label>
+                  <input id="f-nome" class="v-input" formControlName="nome" autocomplete="given-name" [class.invalido]="form.get('nome')?.touched && form.get('nome')?.invalid">
+                  @if (form.get('nome')?.touched && form.get('nome')?.invalid) { <span class="v-errore-campo">Scrivi il tuo nome.</span> }
+                </div>
+                <div class="v-campo">
+                  <label for="f-cognome">Cognome</label>
+                  <input id="f-cognome" class="v-input" formControlName="cognome" autocomplete="family-name">
+                </div>
+              </div>
+              <div class="v-campo">
+                <label for="f-email">Email</label>
+                <input id="f-email" type="email" class="v-input" formControlName="email" autocomplete="email" [class.invalido]="form.get('email')?.touched && form.get('email')?.invalid">
+                @if (form.get('email')?.touched && form.get('email')?.invalid) { <span class="v-errore-campo">Serve un'email valida: ti rispondiamo lì.</span> }
+              </div>
+              <div class="v-griglia-campi">
+                <div class="v-campo">
+                  <label for="f-tel">Telefono <span class="v-muto">(facoltativo)</span></label>
+                  <input id="f-tel" type="tel" class="v-input" formControlName="telefono" autocomplete="tel">
+                </div>
+                <div class="v-campo">
+                  <label for="f-azienda">Azienda <span class="v-muto">(facoltativo)</span></label>
+                  <input id="f-azienda" class="v-input" formControlName="azienda" autocomplete="organization">
+                </div>
+              </div>
+              <div class="v-campo">
+                <label for="f-note">Note</label>
+                <textarea id="f-note" class="v-input" formControlName="note" placeholder="Data di consegna, carta, finiture, file già pronti…"></textarea>
+              </div>
+              @if (invioErrore()) {
+                <div class="v-avviso v-avviso--errore" role="alert">La richiesta non è partita. Controlla la connessione e premi di nuovo Invia.</div>
+              }
+              <button type="submit" class="v-btn v-btn--primario v-btn--pieno" [disabled]="invioInCorso()">{{ invioInCorso() ? 'Invio in corso…' : 'Invia la richiesta' }}</button>
+            </form>
+          }
         </div>
       </div>
     }

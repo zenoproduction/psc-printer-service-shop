@@ -1,7 +1,38 @@
-.prodotto-img-zoom {
-  transition: transform 0.3s ease;
+.pd { padding-top: 24px; }
+.pd-indietro { display: inline-flex; gap: 8px; align-items: center; margin-bottom: 20px; font-weight: 500; }
+.pd-indietro:hover { color: var(--inchiostro); }
 
-  &:hover {
-    transform: scale(1.02);
-  }
+.pd-griglia { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .pd-griglia { grid-template-columns: 1fr; gap: 20px; } }
+
+.pd-sinistra app-campione { display: block; border-radius: var(--r-m); overflow: hidden; border: 1px solid var(--filo); }
+.pd-descrizione { margin: 20px 0 0; max-width: 60ch; line-height: 1.65; }
+
+.pd-pannello {
+  background: var(--carta); border: 1px solid var(--filo); border-radius: var(--r-m);
+  padding: 28px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 20px;
 }
+@media (max-width: 860px) { .pd-pannello { position: static; padding: 20px; } }
+.pd-breve { margin: 4px 0 0; }
+
+.pd-blocco { margin-top: 22px; }
+.pd-etichetta { font-size: 15px; font-weight: 650; margin: 0 0 10px; }
+
+.pd-prezzo {
+  margin: 24px 0 16px; padding: 18px 0; border-top: 1px solid var(--filo); border-bottom: 1px solid var(--filo);
+  display: flex; flex-direction: column; gap: 2px; min-height: 104px; justify-content: center;
+}
+.pd-prezzo__totale { font-size: 38px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: opacity .15s; }
+.pd-prezzo__totale--attesa { opacity: .45; }
+.pd-nota { margin: 10px 0 0; text-align: center; }
+
+.pd-riassunto {
+  margin-top: 18px; padding: 14px 16px; background: var(--piano); border-radius: var(--r-s);
+  display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap;
+}
+.pd-modifica { margin-left: auto; background: none; border: 0; padding: 0; cursor: pointer; font-size: 15px; }
+.pd-modulo { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+
+.pd-vuoto, .pd-fatto { max-width: 520px; margin: 48px auto; text-align: center; display: grid; justify-items: center; gap: 10px; }
+.pd-fatto p { margin: 0 0 12px; }
+.pd-fatto__icona { font-size: 48px; color: var(--ok); }

@@ -5,6 +5,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { ShopService } from '../../services/shop.service';
 import { ShopStateService } from '../../services/shop-state.service';
 import { Prodotto } from '../../models/shop.models';
+import { CampioneComponent } from '../campione/campione';
 
 type Step = 'configura' | 'contatto' | 'successo';
 
@@ -17,7 +18,7 @@ interface CalcoloPrezzo {
 @Component({
   selector: 'app-prodotto-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, CampioneComponent],
   templateUrl: './prodotto-detail.html',
   styleUrl: './prodotto-detail.scss'
 })
@@ -44,6 +45,9 @@ export class ProdottoDetailComponent implements OnInit {
   calcoloInCorso = signal(false);
   calcoloErrore = signal(false);
   prezzoCalcolato = signal<CalcoloPrezzo | null>(null);
+  fronteRetroDisponibile = signal(false);
+  fronteRetro = signal(false);
+  private richiestaPrezzo = 0;
 
   // Form contatto
   invioInCorso = signal(false);
@@ -87,6 +91,7 @@ export class ProdottoDetailComponent implements OnInit {
         if (opzioni.quantita_suggerite?.length) {
           this.quantitaSuggerite.set(opzioni.quantita_suggerite);
         }
+        this.fronteRetroDisponibile.set(opzioni.fronte_retro_disponibile === true);
       },
       error: () => {
         // Fallback silenzioso: mostra form semplice senza configuratore
@@ -98,22 +103,31 @@ export class ProdottoDetailComponent implements OnInit {
   selezionaQuantita(q: number): void {
     if (this.quantitaSelezionata() === q) return;
     this.quantitaSelezionata.set(q);
-    this.prezzoCalcolato.set(null);
+    this.ricalcola();
+  }
+
+  impostaFronteRetro(v: boolean): void {
+    if (this.fronteRetro() === v) return;
+    this.fronteRetro.set(v);
+    this.ricalcola();
+  }
+
+  // Ogni cambio chiede il prezzo; vale solo l'ultima risposta (le scelte veloci non si sovrappongono)
+  private ricalcola(): void {
+    const q = this.quantitaSelezionata();
     this.calcoloErrore.set(false);
-
-    if (!this.haConfiguratoreAttivo()) return;
-
+    if (!q || !this.haConfiguratoreAttivo()) { this.prezzoCalcolato.set(null); return; }
+    const n = ++this.richiestaPrezzo;
     this.calcoloInCorso.set(true);
-    this.shopService.calcolaPrezzo(this.slug, this.prodottoSlug, q).subscribe({
+    this.shopService.calcolaPrezzo(this.slug, this.prodottoSlug, q, this.fronteRetro()).subscribe({
       next: (ris: any) => {
-        this.prezzoCalcolato.set({
-          quantita: ris.quantita,
-          prezzo_unitario: ris.prezzo_unitario,
-          prezzo_totale: ris.prezzo_totale,
-        });
+        if (n !== this.richiestaPrezzo) return;
+        this.prezzoCalcolato.set({ quantita: ris.quantita, prezzo_unitario: ris.prezzo_unitario, prezzo_totale: ris.prezzo_totale });
         this.calcoloInCorso.set(false);
       },
       error: () => {
+        if (n !== this.richiestaPrezzo) return;
+        this.prezzoCalcolato.set(null);
         this.calcoloErrore.set(true);
         this.calcoloInCorso.set(false);
       }
@@ -142,6 +156,7 @@ export class ProdottoDetailComponent implements OnInit {
       prodotto_nome: p?.nome,
       quantita: this.quantitaSelezionata(),
       prezzo_totale: calcolo?.prezzo_totale ?? null,
+      fronte_retro: this.fronteRetroDisponibile() && this.fronteRetro(),
     };
 
     this.shopService.inviaPreventivo(this.slug, payload).subscribe({

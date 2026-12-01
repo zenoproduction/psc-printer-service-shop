@@ -1,1 +1,10 @@
-// Stili specifici della pagina contatto — la maggior parte viene da Bootstrap
+.ct { padding-top: 56px; }
+.ct-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+@media (max-width: 860px) { .ct-griglia { grid-template-columns: 1fr; gap: 24px; } .ct { padding-top: 32px; } }
+.ct-pannello { background: var(--carta); border: 1px solid var(--filo); border-radius: var(--r-m); padding: 28px; }
+@media (max-width: 600px) { .ct-pannello { padding: 20px; } }
+.ct-modulo { display: flex; flex-direction: column; gap: 16px; }
+.ct-modulo .v-btn { align-self: flex-start; }
+.ct-fatto { display: grid; justify-items: start; gap: 8px; }
+.ct-fatto i { font-size: 40px; color: var(--ok); }
+.ct-fatto p { margin: 0 0 8px; }
